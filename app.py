@@ -14,11 +14,9 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///appdost.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = 'change_this_secret_key'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5 MB limit
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024 
 
 db = SQLAlchemy(app)
-
-# Models
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
@@ -48,7 +46,6 @@ class Comment(db.Model):
     text = db.Column(db.Text, nullable=False)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
-# Helpers
 @app.before_request
 def load_user():
     g.user = None
@@ -65,13 +62,11 @@ def init_db():
     with app.app_context():
         db.create_all()
 
-# Routes
 @app.route('/')
 def index():
     posts = Post.query.order_by(Post.timestamp.desc()).all()
     users = User.query.order_by(User.name).all()
     return render_template('index.html', posts=posts, users=users, User=User)
-
 
 @app.route('/myposts')
 def myposts():
@@ -140,7 +135,6 @@ def delete_post(post_id):
     p = Post.query.get_or_404(post_id)
     if p.user_id != g.user.id:
         return redirect(url_for('index'))
-    # delete image file if exists
     if p.image:
         try:
             os.remove(os.path.join(app.config['UPLOAD_FOLDER'], p.image))
